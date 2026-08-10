@@ -1,75 +1,37 @@
-FROM node:24-trixie
+FROM nixos/nix:latest
 
 ARG TZ=Asia/Seoul
-# claude 버전
-ARG CLAUDE_CODE_VERSION=latest
-# clang-format 버전
-ARG CLANG_FORMAT_VERSION=22
+ARG UID=1000
+ARG GID=1000
 
-ENV TZ="$TZ"
-ENV SHELL=/usr/bin/fish
-ENV EDITOR=nvim
-ENV VISUAL=nvim
-ENV COLORTERM=truecolor
+# Nix가 빌드한 도구 프로필을 PATH에 넣는다. 컨테이너 실행 중에는 Nix를
+# 호출하지 않으며, 일반 UID/GID 프로세스가 이 도구들을 직접 실행한다.
+ENV TZ=${TZ} \
+    HOME=/home/agent \
+    USER=agent \
+    EDITOR=nvim \
+    VISUAL=nvim \
+    COLORTERM=truecolor \
+    CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
+    CODEX_HOME=/home/agent/.config/codex \
+    PATH=/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
 
-# claude config 경로
-ENV CLAUDE_CONFIG_DIR=/home/node/.config/claude
+RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
+    && chown -R "${UID}:${GID}" /workspace "$HOME"
 
-# codex config 경로
-ENV CODEX_HOME=/home/node/.config/codex
+WORKDIR /opt/agent-env
+COPY flake.nix ./
 
-# pnpm 전역 설치 경로 및 PATH 설정 (pnpm으로 설치한 전역 바이너리  경로)
-ENV PNPM_HOME=/home/node/.local/share/pnpm
-ENV PATH=$PATH:$PNPM_HOME:$PNPM_HOME/bin
+RUN nix --extra-experimental-features 'nix-command flakes' flake update --flake /opt/agent-env \
+    && nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    less \
-    git \
-    procps \
-    sudo \
-    fzf \
-    fish \
-    man-db \
-    unzip \
-    gnupg2 \
-    gh \
-    jq \
-    neovim \
-    git-delta \
-    wget \
-    lsb-release \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# --chown=UID:GID로 Codex 설정을 일반 실행 UID/GID 소유로 복사한다.
+COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
 
-# LLVM 공식 저장소를 통한 최신 안정 버전 clang-format 설치 (https://apt.llvm.org)
-RUN wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null \
-    && echo "deb http://apt.llvm.org/trixie/ llvm-toolchain-trixie-${CLANG_FORMAT_VERSION} main" >/etc/apt/sources.list.d/llvm.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends clang-format-${CLANG_FORMAT_VERSION} \
-    && update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-${CLANG_FORMAT_VERSION} 100 \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# node 유저에 passwordless sudo 설정
-RUN echo "node ALL=(ALL) NOPASSWD:ALL" >/etc/sudoers.d/node \
-    && chmod 0440 /etc/sudoers.d/node
-
-# corepack enable은 /usr/local/bin에 심볼릭 링크를 생성하므로 root 권한으로 미리 실행
-RUN corepack enable pnpm
-
-# workspace 생성 및 권한 부여
-RUN mkdir -p /workspace && chown -R node:node /workspace
+# 호스트와 UID/GID를 맞춘 숫자 사용자로 실행한다. /etc 계정 추가나 별도
+# 엔트리포인트 스크립트는 필요하지 않다.
+USER ${UID}:${GID}
 WORKDIR /workspace
 
-USER node
-
-RUN mkdir -p "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"
-
-# tool
-RUN pnpm add -g --dangerously-allow-all-builds \
-    @biomejs/biome
-
-# agent
-RUN pnpm add -g --dangerously-allow-all-builds \
-    @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
-    @openai/codex
-
-CMD ["/usr/bin/fish"]
+# 별도 명령이 없을 때 profile PATH의 fish를 실행한다.
+CMD ["fish"]
