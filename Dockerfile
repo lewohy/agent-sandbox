@@ -26,6 +26,7 @@ RUN nix --extra-experimental-features 'nix-command flakes' flake update --flake 
     && nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
 
 # --chown=UID:GID로 Codex 설정을 일반 실행 UID/GID 소유로 복사한다.
+COPY --chown=${UID}:${GID} claude-config/ ${CLAUDE_CONFIG_DIR}/
 COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
 
 # 호스트와 UID/GID를 맞춘 숫자 사용자로 실행한다. /etc 계정 추가나 별도
