@@ -40,7 +40,8 @@ COPY --chown=${UID}:${GID} claude-config/ ${CLAUDE_CONFIG_DIR}/
 COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
 
 # root로 시작해 entrypoint에서 /workspace 소유자 UID/GID로 권한을 내린다
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+# git 체크아웃 환경에 따라 실행 권한이 빠질 수 있으므로 복사할 때 직접 지정
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 WORKDIR /workspace
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
