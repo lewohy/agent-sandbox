@@ -18,10 +18,10 @@ RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
     && chown -R "${UID}:${GID}" /workspace "$HOME"
 
 WORKDIR /opt/agent-env
-COPY flake.nix ./
+# flake.lock에 고정된 버전으로 설치. 도구 업데이트는 호스트에서 nix flake update 후 커밋
+COPY flake.nix flake.lock ./
 
-RUN nix --extra-experimental-features 'nix-command flakes' flake update --flake /opt/agent-env \
-    && nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
+RUN nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
 
 # nvim 설정은 flake input으로 받아 홈에 복사
 # store 경로를 그대로 링크하면 읽기 전용이라 플러그인 매니저가 lock 파일을 갱신하지 못하므로, 복사한 뒤 쓰기 권한을 줌
@@ -31,7 +31,8 @@ RUN nvim_config="$(nix --extra-experimental-features 'nix-command flakes' \
     && cp -r "$nvim_config/." "$HOME/.config/nvim/" \
     && chmod -R u+w "$HOME/.config/nvim"
 
-RUN nvim --headless "+Lazy! sync" +qa || true
+# sync는 lazy-lock.json을 무시하고 최신으로 올리므로, lock 버전대로 설치하는 install을 씀
+RUN nvim --headless "+Lazy! install" +qa || true
 
 RUN chown -R "${UID}:${GID}" "$HOME"
 
