@@ -4,8 +4,6 @@ ARG TZ=Asia/Seoul
 ARG UID=1000
 ARG GID=1000
 
-# Nix가 빌드한 도구 프로필을 PATH에 넣는다. 컨테이너 실행 중에는 Nix를
-# 호출하지 않으며, 일반 UID/GID 프로세스가 이 도구들을 직접 실행한다.
 ENV TZ=${TZ} \
     HOME=/home/agent \
     USER=agent \
@@ -25,14 +23,25 @@ COPY flake.nix ./
 RUN nix --extra-experimental-features 'nix-command flakes' flake update --flake /opt/agent-env \
     && nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
 
-# --chown=UID:GID로 Codex 설정을 일반 실행 UID/GID 소유로 복사한다.
+# nvim 설정은 flake input으로 받아 홈에 복사
+# store 경로를 그대로 링크하면 읽기 전용이라 플러그인 매니저가 lock 파일을 갱신하지 못하므로, 복사한 뒤 쓰기 권한을 줌
+RUN nvim_config="$(nix --extra-experimental-features 'nix-command flakes' \
+    build --no-link --print-out-paths path:/opt/agent-env#nvim-config)" \
+    && mkdir -p "$HOME/.config/nvim" \
+    && cp -r "$nvim_config/." "$HOME/.config/nvim/" \
+    && chmod -R u+w "$HOME/.config/nvim"
+
+RUN nvim --headless "+Lazy! sync" +qa || true
+
+RUN chown -R "${UID}:${GID}" "$HOME"
+
 COPY --chown=${UID}:${GID} claude-config/ ${CLAUDE_CONFIG_DIR}/
 COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
 
-# 호스트와 UID/GID를 맞춘 숫자 사용자로 실행한다. /etc 계정 추가나 별도
-# 엔트리포인트 스크립트는 필요하지 않다.
-USER ${UID}:${GID}
+# root로 시작해 entrypoint에서 /workspace 소유자 UID/GID로 권한을 내린다
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 WORKDIR /workspace
 
-# 별도 명령이 없을 때 profile PATH의 fish를 실행한다.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
 CMD ["fish"]

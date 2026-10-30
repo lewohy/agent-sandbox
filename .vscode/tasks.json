@@ -1,0 +1,49 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "docker: build",
+            "type": "shell",
+            "command": "docker",
+            "args": [
+                "build",
+                "--no-cache",
+                "--pull",
+                "-t",
+                "ghcr.io/lewohy/agent-sandbox",
+                "."
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "docker: run",
+            "type": "shell",
+            "command": "docker",
+            "args": [
+                "run",
+                "-it",
+                "--rm",
+                "-e",
+                "CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN",
+                "-v",
+                "$HOME/.config/codex/auth.json:/home/agent/.config/codex/auth.json",
+                "-v",
+                "${workspaceFolder}/test:/workspace",
+                "ghcr.io/lewohy/agent-sandbox"
+            ],
+            "options": {
+                "cwd": "./test"
+            },
+            // "dependsOn": ["docker: build"],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        }
+    ]
+}

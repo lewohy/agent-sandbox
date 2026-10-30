@@ -1,10 +1,18 @@
 {
   description = "Reproducible agent sandbox toolchain";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { nixpkgs, ... }:
+    nvim-config = {
+      url = "github:lewohy/nvim";
+      flake = false;
+    };
+  };
+
+  outputs = { nixpkgs, nvim-config, ... }:
     let
+      nvimConfigSrc = nvim-config;
       supportedSystems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       toolEnvironment = system:
@@ -22,22 +30,40 @@
           toolPackages = with pkgs; [
             biome
             claude-code
+            clang
             clang-tools
+            # - clang-format
+            # - clang-tidy
             codex
+            cmake
             delta
+            fd
             fish
             fzf
+            gawk
+            # - awk
+            (lib.setPrio 20 gcc)
             gh
             git
             gnupg
+            gnused
+            # - sed
             jq
+            kdePackages.qtdeclarative
             less
             lsb-release
             man-db
+            meson
             neovim
+            ninja
             nodejs_24
             pnpm
             procps
+            ripgrep
+            su-exec
+            tinymist
+            typst
+            typstyle
             unzip
             wget
           ];
@@ -50,6 +76,10 @@
             name = "agent-tools";
             paths = env.toolPackages;
           };
+
+          nvim-config = env.pkgs.runCommandLocal "nvim-config" { } ''
+            cp -r ${nvimConfigSrc} $out
+          '';
         });
 
       devShells = forAllSystems (system:
