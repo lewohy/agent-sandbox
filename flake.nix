@@ -58,6 +58,7 @@
             ninja
             nodejs_24
             pnpm
+            poppler-utils
             procps
             ripgrep
             su-exec
