@@ -40,6 +40,34 @@
               install -Dm644 ttf/*.ttf -t $out/share/fonts/truetype
             '';
           };
+
+          # NixOS의 programs.nix-ld 모듈과 같은 구조를 프로필 안에 만듦
+          # 일반 리눅스용 바이너리(uv가 받는 Python, manylinux 휠 등)가 share/nix-ld/lib의 라이브러리를 찾게 됨
+          nixLdEnv = pkgs.buildEnv {
+            name = "nix-ld-env";
+            paths = with pkgs; [
+              acl
+              attr
+              bzip2
+              curl
+              libsodium
+              libssh
+              libxml2
+              openssl
+              stdenv.cc.cc.lib
+              util-linux.lib
+              xz
+              zlib
+              zstd
+            ];
+            extraPrefix = "/share/nix-ld";
+            pathsToLink = [ "/lib" ];
+            ignoreCollisions = true;
+            postBuild = ''
+              ln -s ${pkgs.stdenv.cc.bintools.dynamicLinker} $out/share/nix-ld/lib/ld.so
+              ln -s ${pkgs.nix-ld}/libexec/nix-ld $out/share/nix-ld/nix-ld
+            '';
+          };
         in {
           inherit pkgs;
           toolPackages = with pkgs; [
@@ -81,7 +109,11 @@
             typst
             typstyle
             unzip
+            uv
             wget
+
+            # 프로필에 포함해 GC 대상에서 빠지게 함
+            nixLdEnv
 
             # 폰트 (typst/tinymist는 TYPST_FONT_PATHS로 찾음)
             jetbrains-mono

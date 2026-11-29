@@ -3,6 +3,8 @@ FROM nixos/nix:latest
 ARG TZ=Asia/Seoul
 ARG UID=1000
 ARG GID=1000
+# 전역 Python 버전. 패치 버전은 flake.lock에 고정된 uv가 아는 최신으로 정해짐
+ARG PYTHON_VERSION=3.14
 
 ENV TZ=${TZ} \
     HOME=/home/agent \
@@ -13,7 +15,9 @@ ENV TZ=${TZ} \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
-    PATH=/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
+    NIX_LD=/opt/agent-profile/share/nix-ld/lib/ld.so \
+    NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
+    PATH=/home/agent/.local/bin:/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
 
 RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
     && chown -R "${UID}:${GID}" /workspace "$HOME"
@@ -26,6 +30,21 @@ WORKDIR /opt/agent-env
 COPY flake.nix flake.lock ./
 
 RUN nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
+
+# 일반 리눅스용 바이너리가 찾는 로더 경로에 nix-ld를 연결함
+# 이미지에는 /lib64 자체가 없어서 덮어쓰는 파일은 없음
+RUN case "$(uname -m)" in \
+        x86_64) ldso=/lib64/ld-linux-x86-64.so.2 ;; \
+        aarch64) ldso=/lib/ld-linux-aarch64.so.1 ;; \
+        *) echo "error: 지원하지 않는 아키텍처 $(uname -m)" >&2; exit 1 ;; \
+    esac \
+    && mkdir -p "$(dirname "$ldso")" \
+    && ln -s /opt/agent-profile/share/nix-ld/nix-ld "$ldso"
+
+# 전역 Python은 uv로 설치하고 python/python3 실행 파일을 ~/.local/bin에 둠
+RUN uv python install --default "$PYTHON_VERSION" \
+    && python3 --version \
+    && uv cache clean
 
 # nvim 설정은 flake input으로 받아 홈에 복사
 # store 경로를 그대로 링크하면 읽기 전용이라 플러그인 매니저가 lock 파일을 갱신하지 못하므로, 복사한 뒤 쓰기 권한을 줌
