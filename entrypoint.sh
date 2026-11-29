@@ -20,5 +20,18 @@ if [ "$(stat -c %u:%g "$HOME")" != "$uid:$gid" ]; then
     find "$HOME" -xdev -exec chown -h "$uid:$gid" {} +
 fi
 
+# store는 root 소유라 권한을 내린 뒤에는 직접 쓸 수 없으므로, root로 nix-daemon을 띄우고 데몬을 거쳐 쓰게 함
+nix_socket=/nix/var/nix/daemon-socket/socket
+nix-daemon >/tmp/nix-daemon.log 2>&1 &
+i=0
+while [ ! -S "$nix_socket" ] && [ "$i" -lt 50 ]; do
+    sleep 0.1
+    i=$((i + 1))
+done
+if [ -S "$nix_socket" ]; then
+    export NIX_REMOTE=daemon
+else
+    echo "warning: nix-daemon이 시작되지 않음 (/tmp/nix-daemon.log 확인)" >&2
+fi
 
 exec su-exec "$uid:$gid" "$@"

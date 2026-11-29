@@ -13,10 +13,13 @@ ENV TZ=${TZ} \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
-    PATH=/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
+    PATH=/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
 
 RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
     && chown -R "${UID}:${GID}" /workspace "$HOME"
+
+# 컨테이너 안에서 nix shell/profile add를 플래그 없이 쓰도록 flakes를 기본으로 켬
+RUN echo 'experimental-features = nix-command flakes' >> /etc/nix/nix.conf
 
 WORKDIR /opt/agent-env
 # flake.lock에 고정된 버전으로 설치. 도구 업데이트는 호스트에서 nix flake update 후 커밋
