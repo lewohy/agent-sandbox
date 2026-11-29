@@ -12,6 +12,7 @@ ENV TZ=${TZ} \
     COLORTERM=truecolor \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
+    TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
     PATH=/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
 
 RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \

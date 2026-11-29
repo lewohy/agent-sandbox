@@ -25,6 +25,21 @@
                 "codex"
               ];
           };
+
+          # nixpkgs에 없는 폰트라서 GitHub 릴리스 zip을 직접 받아 설치함
+          jetendard = pkgs.stdenvNoCC.mkDerivation rec {
+            pname = "jetendard";
+            version = "0.1.0";
+            src = pkgs.fetchurl {
+              url = "https://github.com/kuskhan/jetendard/releases/download/v${version}/Jetendard-TTF.zip";
+              hash = "sha256-OZq0FolcAd3B1D21CdeqfO3krSCfWXroY5xtAZTCsTM=";
+            };
+            nativeBuildInputs = [ pkgs.unzip ];
+            sourceRoot = ".";
+            installPhase = ''
+              install -Dm644 ttf/*.ttf -t $out/share/fonts/truetype
+            '';
+          };
         in {
           inherit pkgs;
           toolPackages = with pkgs; [
@@ -67,6 +82,14 @@
             typstyle
             unzip
             wget
+
+            # 폰트 (typst/tinymist는 TYPST_FONT_PATHS로 찾음)
+            jetbrains-mono
+            jetendard
+            nanum
+            nerd-fonts.jetbrains-mono
+            noto-fonts-cjk-sans
+            pretendard
           ];
         };
     in {
