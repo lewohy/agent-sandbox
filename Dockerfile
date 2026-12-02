@@ -15,6 +15,7 @@ ENV TZ=${TZ} \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
+    TYPST_PACKAGE_PATH=/opt/agent-profile/share/typst/packages \
     NIX_LD=/opt/agent-profile/share/nix-ld/lib/ld.so \
     NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
     PATH=/home/agent/.local/bin:/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
@@ -30,6 +31,10 @@ WORKDIR /opt/agent-env
 COPY flake.nix flake.lock ./
 
 RUN nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
+
+# git-lfs 필터를 agent 사용자 ~/.gitconfig에 등록함
+# nix git의 시스템 설정 파일은 읽기 전용 store 안에 있어서 --system은 쓸 수 없음
+RUN git lfs install --skip-repo
 
 # 일반 리눅스용 바이너리가 찾는 로더 경로에 nix-ld를 연결함
 # 이미지에는 /lib64 자체가 없어서 덮어쓰는 파일은 없음
