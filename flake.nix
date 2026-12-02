@@ -87,6 +87,7 @@
           inherit pkgs;
           toolPackages = with pkgs; [
             biome
+            bun
             claude-code
             clang
             clang-tools
