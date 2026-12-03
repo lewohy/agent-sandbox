@@ -127,6 +127,8 @@
             # typst 패키지 (typst/tinymist는 TYPST_PACKAGE_PATH로 찾음)
             typstPackageEnv
             typstyle
+            # touying 슬라이드를 html/pptx로 내보내는 touying-exporter (touying compile)
+            python3Packages.touying
             unzip
             uv
             wget
