@@ -68,21 +68,6 @@
               ln -s ${pkgs.nix-ld}/libexec/nix-ld $out/share/nix-ld/nix-ld
             '';
           };
-
-          # typst.withPackages는 TYPST_PACKAGE_CACHE_PATH를 읽기 전용 store로 고정해서 다른 패키지를 내려받지 못하게 됨
-          # 그래서 패키지 데이터 경로(TYPST_PACKAGE_PATH) 구조로 따로 만들고, 캐시는 그대로 ~/.cache/typst를 쓰게 함
-          typstPackageEnv = pkgs.buildEnv {
-            name = "typst-package-env";
-            paths = pkgs.lib.closePropagation (with pkgs.typstPackages; [
-              touying
-            ]);
-            pathsToLink = [ "/lib/typst-packages" ];
-            postBuild = ''
-              mkdir -p $out/share/typst/packages
-              mv $out/lib/typst-packages $out/share/typst/packages/preview
-              rmdir $out/lib
-            '';
-          };
         in {
           inherit pkgs;
           toolPackages = with pkgs; [
@@ -124,8 +109,6 @@
             su-exec
             tinymist
             typst
-            # typst 패키지 (typst/tinymist는 TYPST_PACKAGE_PATH로 찾음)
-            typstPackageEnv
             typstyle
             # touying 슬라이드를 html/pptx로 내보내는 touying-exporter (touying compile)
             python3Packages.touying

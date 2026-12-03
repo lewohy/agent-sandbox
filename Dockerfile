@@ -15,7 +15,6 @@ ENV TZ=${TZ} \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
-    TYPST_PACKAGE_PATH=/opt/agent-profile/share/typst/packages \
     NIX_LD=/opt/agent-profile/share/nix-ld/lib/ld.so \
     NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
     PATH=/home/agent/.local/bin:/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
