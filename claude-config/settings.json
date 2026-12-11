@@ -1,5 +1,9 @@
 {
     "skipDangerousModePermissionPrompt": true,
+    "statusLine": {
+        "type": "command",
+        "command": "sh \"$CLAUDE_CONFIG_DIR/statusline.sh\""
+    },
     "hooks": {
         "PermissionRequest": [
             {
