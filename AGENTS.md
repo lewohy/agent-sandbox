@@ -14,7 +14,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 | `.github/workflows/publish-image.yml` | `v*` 태그를 푸시하면 이미지를 빌드하고 smoke test 후 GHCR에 올림 |
 | `.vscode/tasks.json` | 로컬 `docker build`/`docker run` 작업. `test/`를 `/workspace`로 마운트함 |
 
-`claude-config/CLAUDE.md`는 이 저장소 작업 규칙이 아니라 **이미지 안 에이전트의 전역 지침**입니다. 이 저장소에 대한 규칙은 이 파일에 적습니다.
+`claude-config/CLAUDE.md`와 `codex-config/AGENTS.md`는 이 저장소 작업 규칙이 아니라 **이미지 안 에이전트의 전역 지침**입니다. 두 파일 내용은 같게 유지합니다. 이 저장소에 대한 규칙은 이 파일에 적습니다.
 
 ## 작업 규칙
 
