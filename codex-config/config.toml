@@ -1,2 +1,6 @@
 [projects."/workspace"]
 trust_level = "trusted"
+
+# Claude 상태줄과 비슷하게 맞춤. Codex는 사용자 스크립트를 지원하지 않아 내장 항목 중에서 고르도록 함
+[tui]
+status_line = ["model-with-reasoning", "git-branch", "context-used", "five-hour-limit", "weekly-limit"]
