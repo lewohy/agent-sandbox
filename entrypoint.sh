@@ -34,4 +34,5 @@ else
     echo "warning: nix-daemon이 시작되지 않음 (/tmp/nix-daemon.log 확인)" >&2
 fi
 
-exec su-exec "$uid:$gid" "$@"
+# su-exec는 /etc/passwd에서 찾은 홈으로 HOME을 덮어쓰고 못 찾으면 /로 바꾸는데, 이미지의 passwd에는 이 UID가 없으므로 이미지의 HOME을 다시 넘김
+exec su-exec "$uid:$gid" env HOME="$HOME" "$@"
