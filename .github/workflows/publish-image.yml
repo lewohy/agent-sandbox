@@ -80,6 +80,7 @@ jobs:
             touch "$CLAUDE_CONFIG_DIR/.write-test" /workspace/.write-test
             claude --version
             codex --version
+            ntfy --help >/dev/null
           '
           # --user로 실행하면 막혀야 함
           if docker run --rm --user 1001:1001 agent-sandbox:test true; then
