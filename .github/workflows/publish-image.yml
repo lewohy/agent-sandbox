@@ -84,6 +84,8 @@ jobs:
             test -s "$CODEX_HOME/AGENTS.md"
             test -s "$CLAUDE_CONFIG_DIR/notify.sh"
             test -s "$CODEX_HOME/notify.sh"
+            jq -e . "$CODEX_HOME/hooks.json"
+            test "$(command -v codex)" = "$HOME/.local/bin/codex"
             ntfy --help >/dev/null
           '
           # --user로 실행하면 막혀야 함

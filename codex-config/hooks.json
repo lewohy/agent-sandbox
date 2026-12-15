@@ -1,0 +1,26 @@
+{
+    "hooks": {
+        "PermissionRequest": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "jq -r '\"권한 요청: \\(.tool_name // \"unknown\")\"' | sh \"$CODEX_HOME/notify.sh\" Codex",
+                        "async": true
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "jq -r '.last_assistant_message // \"(no message)\"' | sh \"$CODEX_HOME/notify.sh\" Codex",
+                        "async": true
+                    }
+                ]
+            }
+        ]
+    }
+}

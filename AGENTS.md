@@ -13,6 +13,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 | `codex-config/` | 이미지의 `$CODEX_HOME`(`/home/agent/.config/codex`)로 통째로 복사됨 |
 | `common-config/instructions.md` | 두 에이전트 공통 전역 지침. `$CLAUDE_CONFIG_DIR/CLAUDE.md`와 `$CODEX_HOME/AGENTS.md`로 복사됨 |
 | `common-config/notify.sh` | 두 에이전트 공통 알림 스크립트. `$CLAUDE_CONFIG_DIR`와 `$CODEX_HOME`에 복사됨 |
+| `bin/codex` | `~/.local/bin/codex`로 복사되는 래퍼. 사용자 범위 훅을 승인 없이 실행하려고 `--dangerously-bypass-hook-trust`를 붙여 실제 codex를 부름 |
 | `.github/workflows/publish-image.yml` | `v*` 태그를 푸시하면 이미지를 빌드하고 smoke test 후 GHCR에 올림 |
 | `README.md` | 이미지 사용법과 컨테이너 실행 시 넘기는 환경변수 정의 |
 | `.vscode/tasks.json` | 로컬 `docker build`/`docker run` 작업. `test/`를 `/workspace`로 마운트함 |
@@ -39,7 +40,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 
 ## 알림 훅 (`common-config/notify.sh`)
 
-`settings.json`의 `Stop`, `PermissionRequest` 훅이 메시지를 표준입력으로, 알림 제목(`Claude`)을 첫 인자로 넘겨 실행합니다. 전체 메시지는 rustypaste에 올려 첨부하고, 알림 본문에는 앞 100자만 넣습니다.
+Claude는 `claude-config/settings.json`, Codex는 `codex-config/hooks.json`의 `Stop`, `PermissionRequest` 훅이 메시지를 표준입력으로, 알림 제목(`Claude`/`Codex`)을 첫 인자로 넘겨 실행합니다. 두 훅 설정은 같은 형식이므로 함께 고칩니다. 전체 메시지는 rustypaste에 올려 첨부하고, 알림 본문에는 앞 100자만 넣습니다.
 
 - 서버 주소와 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받습니다. 이름과 동작은 `README.md`의 환경변수 절에 정의하므로, 바꾸면 그쪽도 함께 고칩니다.
 

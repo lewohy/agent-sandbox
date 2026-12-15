@@ -1,0 +1,6 @@
+#!/bin/sh
+# 이미지에 넣은 사용자 범위 훅($CODEX_HOME/hooks.json)은 /hooks에서 승인해야 실행되고, 승인 기록은 컨테이너를 새로 만들면 사라지므로 매번 승인을 건너뛰게 함
+# PATH에서 이 파일보다 뒤에 있는 nix 프로필의 codex를 절대 경로로 불러 자기 자신을 다시 부르지 않게 함
+real_codex=/opt/agent-profile/bin/codex
+
+exec "$real_codex" --dangerously-bypass-hook-trust "$@"

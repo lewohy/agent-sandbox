@@ -1,5 +1,5 @@
 #!/bin/sh
-# 표준입력으로 받은 메시지를 ntfy로 보냄. Claude 훅에서 async로 실행됨
+# 표준입력으로 받은 메시지를 ntfy로 보냄. Claude와 Codex 훅에서 async로 실행됨
 # 첫 번째 인자는 알림 제목이며, 어느 에이전트가 보냈는지 구분하려고 받음
 # 서버와 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받음
 #   NTFY_TOPIC         ntfy 서버와 토픽 (예: ntfy.example.com/claude). ntfy CLI가 직접 읽음
