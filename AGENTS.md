@@ -12,6 +12,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 | `claude-config/` | 이미지의 `$CLAUDE_CONFIG_DIR`(`/home/agent/.config/claude`)로 통째로 복사됨 |
 | `codex-config/` | 이미지의 `$CODEX_HOME`(`/home/agent/.config/codex`)로 통째로 복사됨 |
 | `.github/workflows/publish-image.yml` | `v*` 태그를 푸시하면 이미지를 빌드하고 smoke test 후 GHCR에 올림 |
+| `README.md` | 이미지 사용법과 컨테이너 실행 시 넘기는 환경변수 정의 |
 | `.vscode/tasks.json` | 로컬 `docker build`/`docker run` 작업. `test/`를 `/workspace`로 마운트함 |
 
 `claude-config/CLAUDE.md`와 `codex-config/AGENTS.md`는 이 저장소 작업 규칙이 아니라 **이미지 안 에이전트의 전역 지침**입니다. 두 파일 내용은 같게 유지합니다. 이 저장소에 대한 규칙은 이 파일에 적습니다.
@@ -33,6 +34,12 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 - 색은 Catppuccin Mocha 팔레트 변수(`c_*`)만 씁니다.
 - 아이콘은 Nerd Font 글자를 소스에 직접 넣지 않고 `printf '\NNN'` UTF-8 바이트로 적고, 주석에 코드와 이름(예: `U+F02A4, nf-md-github`)을 남깁니다. 가능하면 md 세트로 통일합니다.
 - 한도 정보(`rate_limits`)는 구독 계정에서 첫 API 응답 뒤에만 들어오므로 없을 때도 출력이 깨지지 않아야 합니다.
+
+## 알림 훅 (`claude-config/notify.sh`)
+
+`settings.json`의 `Stop`, `PermissionRequest` 훅이 메시지를 표준입력으로, 알림 제목(`Claude`)을 첫 인자로 넘겨 실행합니다. 전체 메시지는 rustypaste에 올려 첨부하고, 알림 본문에는 앞 100자만 넣습니다.
+
+- 서버 주소와 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받습니다. 이름과 동작은 `README.md`의 환경변수 절에 정의하므로, 바꾸면 그쪽도 함께 고칩니다.
 
 ## 검증
 
