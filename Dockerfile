@@ -19,6 +19,10 @@ ENV TZ=${TZ} \
     NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
     PATH=/home/agent/.local/bin:/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
 
+# 알림 훅이 쓰는 서버 주소. 비밀이 아니므로 이미지에 넣고, 토큰만 실행 시 환경변수로 받음
+ENV NTFY_URL=https://ntfy.lewohy.me \
+    RUSTYPASTE_URL=https://paste.lewohy.me
+
 RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
     && chown -R "${UID}:${GID}" /workspace "$HOME"
 

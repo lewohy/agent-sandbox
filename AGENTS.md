@@ -42,7 +42,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 
 Claude는 `claude-config/settings.json`, Codex는 `codex-config/hooks.json`의 `Stop`, `PermissionRequest` 훅이 메시지를 표준입력으로, 에이전트 이름(`Claude`/`Codex`)을 첫 인자로 넘겨 실행합니다. 이 이름이 알림 제목이 되고, 소문자로 바꾼 값이 토픽이 됩니다. 두 훅 설정은 같은 형식이므로 함께 고칩니다. 전체 메시지는 rustypaste에 올려 첨부하고, 알림 본문에는 앞 100자만 넣습니다.
 
-- 서버 주소와 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받습니다. 이름과 동작은 `README.md`의 환경변수 절에 정의하므로, 바꾸면 그쪽도 함께 고칩니다.
+- 서버 주소는 `Dockerfile`의 `ENV`(`NTFY_URL`, `RUSTYPASTE_URL`)에 기본값으로 두고, 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받습니다. 이름과 동작은 `README.md`의 환경변수 절에 정의하므로, 바꾸면 그쪽도 함께 고칩니다.
 
 ## 검증
 

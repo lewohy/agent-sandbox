@@ -32,11 +32,7 @@
                 "CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN",
                 // 알림 훅 설정. 값 없이 이름만 주면 호스트 환경변수를 그대로 넘김
                 "-e",
-                "NTFY_URL",
-                "-e",
                 "NTFY_TOKEN",
-                "-e",
-                "RUSTYPASTE_URL",
                 "-e",
                 "RUSTYPASTE_TOKEN",
                 "-v",
