@@ -1,8 +1,8 @@
 #!/bin/sh
 # 표준입력으로 받은 메시지를 ntfy로 보냄. Claude와 Codex 훅에서 async로 실행됨
-# 첫 번째 인자는 알림 제목이며, 어느 에이전트가 보냈는지 구분하려고 받음
+# 첫 번째 인자는 에이전트 이름(Claude, Codex)이며 알림 제목으로 쓰고, 소문자로 바꿔 토픽으로 씀
 # 서버와 토큰은 이미지에 넣지 않고 컨테이너 실행 시 환경변수로 받음
-#   NTFY_TOPIC         ntfy 서버와 토픽 (예: ntfy.example.com/claude). ntfy CLI가 직접 읽음
+#   NTFY_URL           ntfy 서버 (예: https://ntfy.example.com)
 #   NTFY_TOKEN         ntfy 액세스 토큰. ntfy CLI가 직접 읽음
 #   RUSTYPASTE_URL     전체 메시지를 올릴 rustypaste 서버 (예: https://paste.example.com)
 #   RUSTYPASTE_TOKEN   rustypaste 인증 토큰
@@ -13,9 +13,12 @@ preview_chars=100
 body_chars=900
 attach_name=message.md
 title=${1:-Agent}
+topic=$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]')
 
-# 토픽이 없으면 알림을 보낼 곳이 없으므로 조용히 끝냄
-[ -n "${NTFY_TOPIC:-}" ] || exit 0
+# 서버가 없으면 알림을 보낼 곳이 없으므로 조용히 끝냄
+[ -n "${NTFY_URL:-}" ] || exit 0
+# ntfy CLI는 NTFY_TOPIC이 있으면 위치 인자를 토픽이 아닌 메시지로 읽으므로, 예전 설정이 남아 있어도 토픽이 바뀌지 않게 지움
+unset NTFY_TOPIC
 
 msg=$(cat)
 short=$(printf '%s' "$msg" | jq -Rrs --argjson n "$preview_chars" '.[0:$n]')
@@ -32,9 +35,9 @@ if [ -n "${RUSTYPASTE_URL:-}" ]; then
 fi
 
 if [ -n "$url" ]; then
-    ntfy publish --quiet --title "$title" --markdown --attach "$url" --filename "$attach_name" --message "$short"
+    ntfy publish --quiet --title "$title" --markdown --attach "$url" --filename "$attach_name" --message "$short" "${NTFY_URL%/}/$topic"
 else
     # 첨부가 없으면 100자로는 내용을 알기 어려우므로 본문 한도까지 보냄
     body=$(printf '%s' "$msg" | jq -Rrs --argjson n "$body_chars" 'if length > $n then .[0:$n] + "…" else . end')
-    ntfy publish --quiet --title "$title" --markdown --message "$body"
+    ntfy publish --quiet --title "$title" --markdown --message "$body" "${NTFY_URL%/}/$topic"
 fi

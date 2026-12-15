@@ -102,7 +102,7 @@
             neovim
             ninja
             nodejs_24
-            # 훅과 에이전트가 쓰는 알림 CLI. NTFY_TOPIC, NTFY_TOKEN 환경변수를 직접 읽음
+            # 훅과 에이전트가 쓰는 알림 CLI. NTFY_TOKEN 환경변수를 직접 읽음
             ntfy-sh
             pnpm
             poppler-utils
