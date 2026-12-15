@@ -65,6 +65,12 @@ RUN chown -R "${UID}:${GID}" "$HOME"
 
 COPY --chown=${UID}:${GID} claude-config/ ${CLAUDE_CONFIG_DIR}/
 COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
+# 두 에이전트의 전역 지침은 내용이 같으므로 한 파일을 각 도구가 읽는 이름으로 복사함
+COPY --chown=${UID}:${GID} common-config/instructions.md ${CLAUDE_CONFIG_DIR}/CLAUDE.md
+COPY --chown=${UID}:${GID} common-config/instructions.md ${CODEX_HOME}/AGENTS.md
+# 알림 스크립트도 두 에이전트 훅이 같이 쓰므로 양쪽 설정 폴더에 복사함
+COPY --chown=${UID}:${GID} common-config/notify.sh ${CLAUDE_CONFIG_DIR}/notify.sh
+COPY --chown=${UID}:${GID} common-config/notify.sh ${CODEX_HOME}/notify.sh
 
 # root로 시작해 entrypoint에서 /workspace 소유자 UID/GID로 권한을 내린다
 # git 체크아웃 환경에 따라 실행 권한이 빠질 수 있으므로 복사할 때 직접 지정

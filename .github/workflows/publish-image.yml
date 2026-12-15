@@ -80,6 +80,10 @@ jobs:
             touch "$CLAUDE_CONFIG_DIR/.write-test" /workspace/.write-test
             claude --version
             codex --version
+            test -s "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+            test -s "$CODEX_HOME/AGENTS.md"
+            test -s "$CLAUDE_CONFIG_DIR/notify.sh"
+            test -s "$CODEX_HOME/notify.sh"
             ntfy --help >/dev/null
           '
           # --user로 실행하면 막혀야 함
