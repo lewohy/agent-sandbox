@@ -20,6 +20,27 @@ if [ "$(stat -c %u:%g "$HOME")" != "$uid:$gid" ]; then
     find "$HOME" -xdev -exec chown -h "$uid:$gid" {} +
 fi
 
+# 호스트 Codex 폴더를 CODEX_HOST_HOME에 마운트했으면 인증과 세션 기록만 그쪽을 쓰고, 설정은 이미지의 CODEX_HOME 것을 그대로 씀
+# Codex는 링크를 따라가 실제 파일 옆에서 rename으로 저장하므로, 토큰을 갱신하면 호스트 파일이 바뀌고 링크는 유지됨
+# auth.json만 파일로 마운트하면 그 위로 rename을 할 수 없어서 갱신한 토큰을 저장하지 못하므로 폴더째 마운트하게 함
+# SQLite DB는 링크하지 않고 컨테이너 안에 새로 만듦. 새 DB는 처음 열 때 sessions를 훑어 스레드 목록을 채우므로, 다른 호스트에서 동기화된 세션도 컨테이너를 띄울 때마다 목록에 들어옴
+host_home="${CODEX_HOST_HOME:-}"
+if [ -n "$host_home" ] && [ -d "$host_home" ]; then
+    for name in auth.json sessions archived_sessions; do
+        if [ -e "$CODEX_HOME/$name" ] || [ -L "$CODEX_HOME/$name" ]; then
+            continue
+        fi
+        # 대상 폴더가 없으면 끊긴 링크 위로 Codex가 폴더를 만들려다 File exists로 실패해 대화 기록을 저장하지 못하므로 미리 만듦
+        # 호스트에 root 소유 폴더가 생기지 않게 권한을 내려서 만들고, 못 만들면 링크하지 않고 컨테이너 안에 기록하게 둠
+        if [ "$name" != auth.json ] && ! su-exec "$uid:$gid" mkdir -p "$host_home/$name"; then
+            echo "warning: $host_home/$name 폴더를 만들지 못해 세션 기록을 컨테이너 안에 둠" >&2
+            continue
+        fi
+        ln -s "$host_home/$name" "$CODEX_HOME/$name"
+        chown -h "$uid:$gid" "$CODEX_HOME/$name"
+    done
+fi
+
 # store는 root 소유라 권한을 내린 뒤에는 직접 쓸 수 없으므로, root로 nix-daemon을 띄우고 데몬을 거쳐 쓰게 함
 nix_socket=/nix/var/nix/daemon-socket/socket
 nix-daemon >/tmp/nix-daemon.log 2>&1 &

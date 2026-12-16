@@ -36,7 +36,7 @@
                 "-e",
                 "RUSTYPASTE_TOKEN",
                 "-v",
-                "$HOME/.config/codex/auth.json:/home/agent/.config/codex/auth.json",
+                "$HOME/.config/codex:/home/agent/.config/codex-host",
                 "-v",
                 "${workspaceFolder}/test:/workspace",
                 "ghcr.io/lewohy/agent-sandbox"

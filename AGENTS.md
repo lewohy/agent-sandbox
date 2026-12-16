@@ -8,7 +8,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 |---|---|
 | `Dockerfile` | `nixos/nix` 위에 도구, Python, nvim 설정, 에이전트 설정을 올려 이미지를 만듦 |
 | `flake.nix`, `flake.lock` | 이미지에 들어가는 도구 목록(`toolPackages`)과 버전 고정 |
-| `entrypoint.sh` | root로 시작해 `/workspace` 소유자 UID/GID에 맞춰 홈 소유권을 바꾸고, nix-daemon을 띄운 뒤 `su-exec`로 권한을 내림 |
+| `entrypoint.sh` | root로 시작해 `/workspace` 소유자 UID/GID에 맞춰 홈 소유권을 바꾸고, `$CODEX_HOST_HOME`이 마운트돼 있으면 `$CODEX_HOME`의 `auth.json`과 세션 폴더를 그쪽으로 링크한 뒤, nix-daemon을 띄우고 `su-exec`로 권한을 내림 |
 | `claude-config/` | 이미지의 `$CLAUDE_CONFIG_DIR`(`/home/agent/.config/claude`)로 통째로 복사됨 |
 | `codex-config/` | 이미지의 `$CODEX_HOME`(`/home/agent/.config/codex`)로 통째로 복사됨 |
 | `common-config/instructions.md` | 두 에이전트 공통 전역 지침. `$CLAUDE_CONFIG_DIR/CLAUDE.md`와 `$CODEX_HOME/AGENTS.md`로 복사됨 |

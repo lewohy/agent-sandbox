@@ -6,7 +6,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지입니�
 docker run -it --rm \
   -e CLAUDE_CODE_OAUTH_TOKEN \
   -e NTFY_TOKEN -e RUSTYPASTE_TOKEN \
-  -v "$HOME/.config/codex/auth.json:/home/agent/.config/codex/auth.json" \
+  -v "$HOME/.config/codex:/home/agent/.config/codex-host" \
   -v "$PWD:/workspace" \
   ghcr.io/lewohy/agent-sandbox
 ```
@@ -23,7 +23,11 @@ docker run -it --rm \
 |---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code 로그인 토큰. 호스트에서 `claude setup-token`으로 발급합니다. 없으면 컨테이너 안에서 `/login`을 해야 합니다. |
 
-Codex는 환경변수 대신 호스트의 `~/.config/codex/auth.json`을 마운트해서 로그인합니다.
+Codex는 환경변수 대신 호스트의 Codex 설정 폴더(`~/.config/codex`)를 `/home/agent/.config/codex-host`에 마운트해서 로그인합니다. 컨테이너는 그 폴더의 `auth.json`과 세션 기록(`sessions`, `archived_sessions`)만 링크해서 쓰고, `config.toml`이나 훅 같은 설정은 이미지에 들어 있는 것을 씁니다. 토큰이 갱신되면 호스트의 `auth.json`도 함께 바뀝니다.
+
+`auth.json` 파일 하나만 마운트하면 Codex가 갱신한 토큰을 저장하지 못하므로 폴더째 마운트합니다.
+
+Codex의 SQLite DB(스레드 목록, 메모리 등)는 컨테이너 안에 새로 만듭니다. 새 DB는 처음 열 때 세션 기록을 훑어 스레드 목록을 채우므로, 호스트 폴더를 다른 컴퓨터와 동기화해도 컨테이너를 띄울 때마다 모든 세션이 `codex resume` 목록에 들어옵니다. 대신 고정, 이름 변경, 메모리처럼 DB에만 있는 정보는 컨테이너를 새로 띄우면 사라집니다.
 
 ### 알림
 

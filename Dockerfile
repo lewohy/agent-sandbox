@@ -14,6 +14,7 @@ ENV TZ=${TZ} \
     COLORTERM=truecolor \
     CLAUDE_CONFIG_DIR=/home/agent/.config/claude \
     CODEX_HOME=/home/agent/.config/codex \
+    CODEX_HOST_HOME=/home/agent/.config/codex-host \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
     NIX_LD=/opt/agent-profile/share/nix-ld/lib/ld.so \
     NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
