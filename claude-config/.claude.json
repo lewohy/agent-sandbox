@@ -1,6 +1,12 @@
 {
     "hasCompletedOnboarding": true,
     "copyOnSelect": false,
+    "mcpServers": {
+        "gamut": {
+            "type": "http",
+            "url": "https://mcp.g4mut.com/mcp"
+        }
+    },
     "projects": {
         "/workspace": {
             "hasTrustDialogAccepted": true
