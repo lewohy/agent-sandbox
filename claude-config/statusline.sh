@@ -94,10 +94,14 @@ out="$(fg $c_mauve)$model$reset"
 if [ -n "$dir" ]; then
     # /workspace가 다른 사용자 소유로 마운트되면 dubious ownership 오류가 남. 하위 폴더에서도 저장소 루트를 읽을 수 있도록 이 조회에서만 검사를 끔
     branch=$(git -c safe.directory="*" -C "$dir" --no-optional-locks branch --show-current 2>/dev/null)
-    if [ -n "$branch" ]; then
+    # 커밋이 없는 새 저장소에서는 HEAD가 없어 실패하므로 비어 있으면 해시를 생략함
+    head=$(git -c safe.directory="*" -C "$dir" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+    # detached HEAD면 브랜치 이름이 비므로 해시만 보여 줌
+    if [ -n "$branch" ] || [ -n "$head" ]; then
         dirty=$(git -c safe.directory="*" -C "$dir" --no-optional-locks status --porcelain 2>/dev/null | head -n 1)
         [ -n "$dirty" ] && branch="$branch*"
         out="$out$sep$(fg $c_pink)$branch_icon $branch$reset"
+        [ -n "$head" ] && out="$out $(fg $c_overlay1)$head$reset"
     fi
 fi
 
