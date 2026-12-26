@@ -79,7 +79,7 @@ COPY --chown=${UID}:${GID} common-config/notify.sh ${CODEX_HOME}/notify.sh
 # codex를 훅 승인 없이 실행하는 래퍼. PATH 맨 앞인 ~/.local/bin에 둬서 nix 프로필의 codex보다 먼저 찾게 함
 COPY --chown=${UID}:${GID} --chmod=755 bin/codex ${HOME}/.local/bin/codex
 
-# root로 시작해 entrypoint에서 /workspace 소유자 UID/GID로 권한을 내린다
+# root로 시작해 entrypoint에서 마운트된 에이전트 설정 폴더(없으면 /workspace) 소유자 UID/GID로 권한을 내린다
 # git 체크아웃 환경에 따라 실행 권한이 빠질 수 있으므로 복사할 때 직접 지정
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 WORKDIR /workspace

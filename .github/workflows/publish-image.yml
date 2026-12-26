@@ -89,6 +89,15 @@ jobs:
             test "$(command -v codex)" = "$HOME/.local/bin/codex"
             ntfy --help >/dev/null
           '
+          # /workspace 없이 대화 기록만 마운트해도 그 소유자로 실행되고, 양쪽에 쓸 수 있어야 함
+          mkdir projects
+          sudo chown 1001:1001 projects
+          sudo chmod 700 projects
+          docker run --rm -v "$PWD/projects:/home/agent/.config/claude/projects" agent-sandbox:test sh -c '
+            set -eux
+            test "$(id -u):$(id -g)" = 1001:1001
+            touch "$CLAUDE_CONFIG_DIR/projects/.write-test" /workspace/.write-test
+          '
           # --user로 실행하면 막혀야 함
           if docker run --rm --user 1001:1001 agent-sandbox:test true; then
             echo "--user 실행이 막히지 않음" >&2

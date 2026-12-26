@@ -6,11 +6,31 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-uid="${HOST_UID:-$(stat -c %u /workspace)}"
-gid="${HOST_GID:-$(stat -c %g /workspace)}"
+root_dev="$(stat -c %d /)"
+
+# 이미지 안의 폴더는 루트와 장치 번호가 같으므로, 다르면 마운트된 것으로 봄
+is_mounted() {
+    [ -d "$1" ] && [ "$(stat -c %d "$1")" != "$root_dev" ]
+}
+
+# 대화 기록 폴더는 권한이 700이라 소유자가 다르면 읽지도 못하므로, 에이전트 설정 쪽 마운트의 소유자를 먼저 따르고 /workspace는 그런 마운트가 없을 때만 봄
+# 마운트되지 않은 폴더의 소유자는 빌드 시 UID라 호스트와 무관하고, root 소유 마운트는 권한을 내릴 대상이 못 되므로 건너뜀
+# 기준으로 삼을 마운트가 없으면 빌드 시 홈 소유자를 그대로 씀
+owner_uid="$(stat -c %u "$HOME")"
+owner_gid="$(stat -c %g "$HOME")"
+for dir in "$CLAUDE_CONFIG_DIR/projects" "$CLAUDE_CONFIG_DIR" "${CODEX_HOST_HOME:-}" "$CODEX_HOME" /workspace; do
+    if is_mounted "$dir" && [ "$(stat -c %u "$dir")" -ne 0 ]; then
+        owner_uid="$(stat -c %u "$dir")"
+        owner_gid="$(stat -c %g "$dir")"
+        break
+    fi
+done
+
+uid="${HOST_UID:-$owner_uid}"
+gid="${HOST_GID:-$owner_gid}"
 
 if [ "$uid" -eq 0 ]; then
-    # 마운트가 없거나 root 소유면 빌드 시 홈 소유자를 그대로 씀
+    # HOST_UID로 0을 넘겨도 root로 실행하지 않고 빌드 시 홈 소유자를 씀
     uid="$(stat -c %u "$HOME")"
     gid="$(stat -c %g "$HOME")"
 fi
@@ -18,6 +38,11 @@ fi
 if [ "$(stat -c %u:%g "$HOME")" != "$uid:$gid" ]; then
     # -xdev로 홈 안에 바인드 마운트된 호스트 파일은 소유권을 바꾸지 않음
     find "$HOME" -xdev -exec chown -h "$uid:$gid" {} +
+fi
+
+# /workspace를 마운트하지 않으면 빌드 시 UID 소유로 남아 쓸 수 없으므로 맞춤. 마운트된 호스트 폴더의 소유권은 바꾸지 않음
+if ! is_mounted /workspace; then
+    chown "$uid:$gid" /workspace
 fi
 
 # 호스트 Codex 폴더를 CODEX_HOST_HOME에 마운트했으면 인증과 세션 기록만 그쪽을 쓰고, 설정은 이미지의 CODEX_HOME 것을 그대로 씀

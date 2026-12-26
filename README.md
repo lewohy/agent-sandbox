@@ -50,6 +50,6 @@ Claude나 Codex가 응답을 마치거나 권한을 요청하면 ntfy로 알림�
 
 | 이름 | 설명 |
 |---|---|
-| `HOST_UID`, `HOST_GID` | 권한을 내릴 UID/GID. 없으면 `/workspace` 마운트 소유자를 씁니다. 보통은 넣을 필요가 없습니다. |
+| `HOST_UID`, `HOST_GID` | 권한을 내릴 UID/GID. 없으면 마운트된 Claude 설정 폴더(`~/.config/claude/projects` 등), Codex 설정 폴더(`~/.config/codex-host` 등), `/workspace` 순으로 찾아 첫 번째 폴더의 소유자를 씁니다. root 소유 마운트는 건너뜁니다. 보통은 넣을 필요가 없습니다. |
 
 `--user` 옵션으로 실행하면 홈 소유권을 맞출 수 없어서 시작하지 않습니다.
