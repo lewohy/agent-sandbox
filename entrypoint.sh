@@ -81,5 +81,21 @@ else
     echo "warning: nix-daemon이 시작되지 않음 (/tmp/nix-daemon.log 확인)" >&2
 fi
 
+# GPU를 넘기면 NVIDIA 런타임이 드라이버를 아래 폴더에 넣지만 nix 프로그램의 로더는 그곳을 찾지 않으므로 경로를 더함
+# WSL 드라이버 폴더 이름은 드라이버마다 달라서 Dockerfile ENV로 고정할 수 없음
+if [ -e /dev/nvidiactl ] || [ -e /dev/dxg ]; then
+    for dir in /usr/lib64 /usr/lib/wsl/lib /usr/lib/wsl/drivers/nv*; do
+        [ -d "$dir" ] || continue
+        LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$dir"
+        # WSL은 nvidia-smi도 이 폴더에 있음
+        if [ -x "$dir/nvidia-smi" ]; then
+            PATH="$PATH:$dir"
+        fi
+    done
+    # 리눅스 호스트는 nvidia-smi가 /usr/bin에 들어옴
+    PATH="$PATH:/usr/bin"
+    export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" PATH
+fi
+
 # su-exec는 /etc/passwd에서 찾은 홈으로 HOME을 덮어쓰고 못 찾으면 /로 바꾸는데, 이미지의 passwd에는 이 UID가 없으므로 이미지의 HOME을 다시 넘김
 exec su-exec "$uid:$gid" env HOME="$HOME" "$@"
