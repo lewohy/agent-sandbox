@@ -88,6 +88,14 @@ jobs:
             jq -e . "$CODEX_HOME/hooks.json"
             test "$(command -v codex)" = "$HOME/.local/bin/codex"
             ntfy --help >/dev/null
+            # 소유자가 쓸 수 있는 홈 안쪽 파일은 다른 UID도 쓸 수 있어야 함. git 객체처럼 원래 읽기 전용인 파일은 제외함
+            test -z "$(find "$HOME" -xdev ! -type l -perm -u+w ! -writable -print -quit)"
+            # nix와 git은 권한이 아니라 소유자를 확인하므로 따로 봄
+            test "$(nix eval --expr 1)" = 1
+            for dir in "$HOME"/.local/share/nvim/lazy/*/; do
+              [ -d "$dir/.git" ] || continue
+              git -C "$dir" rev-parse HEAD >/dev/null
+            done
           '
           # /workspace 없이 대화 기록만 마운트해도 그 소유자로 실행되고, 양쪽에 쓸 수 있어야 함
           mkdir projects

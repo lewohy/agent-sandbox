@@ -36,8 +36,9 @@ if [ "$uid" -eq 0 ]; then
 fi
 
 if [ "$(stat -c %u:%g "$HOME")" != "$uid:$gid" ]; then
-    # -xdev로 홈 안에 바인드 마운트된 호스트 파일은 소유권을 바꾸지 않음
-    find "$HOME" -xdev -exec chown -h "$uid:$gid" {} +
+    # overlayfs에서는 소유자만 바꿔도 파일 내용이 통째로 복사돼 시작이 느려지므로 홈 폴더 하나만 바꿈. 안쪽은 빌드 시 누구나 쓸 수 있는 권한으로 만들어 둠
+    # nix가 홈 폴더의 소유자를 확인하므로 이 한 번은 필요함
+    chown "$uid:$gid" "$HOME"
 fi
 
 # /workspace를 마운트하지 않으면 빌드 시 UID 소유로 남아 쓸 수 없으므로 맞춤. 마운트된 호스트 폴더의 소유권은 바꾸지 않음

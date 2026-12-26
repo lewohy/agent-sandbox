@@ -66,7 +66,13 @@ RUN nvim_config="$(nix --extra-experimental-features 'nix-command flakes' \
 # sync는 lazy-lock.json을 무시하고 최신으로 올리므로, lock 버전대로 설치하는 install을 씀
 RUN nvim --headless "+Lazy! install" +qa || true
 
-RUN chown -R "${UID}:${GID}" "$HOME"
+# 플러그인 폴더는 실행 UID와 소유자가 다를 수 있어 git이 dubious ownership으로 거부하므로 예외로 등록함
+RUN git config --global --add safe.directory "$HOME/.local/share/nvim/lazy/*"
+
+# entrypoint가 홈 안쪽의 소유자는 바꾸지 않으므로, 어떤 UID로 실행해도 쓸 수 있게 소유자 권한을 그룹과 기타에 똑같이 줌
+# 레이어에 같은 파일이 두 번 저장되지 않게 chown과 한 RUN에서 처리함
+RUN chown -R "${UID}:${GID}" "$HOME" \
+    && chmod -R go=u "$HOME"
 
 COPY --chown=${UID}:${GID} claude-config/ ${CLAUDE_CONFIG_DIR}/
 COPY --chown=${UID}:${GID} codex-config/ ${CODEX_HOME}/
@@ -78,6 +84,8 @@ COPY --chown=${UID}:${GID} common-config/notify.sh ${CLAUDE_CONFIG_DIR}/notify.s
 COPY --chown=${UID}:${GID} common-config/notify.sh ${CODEX_HOME}/notify.sh
 # codex를 훅 승인 없이 실행하는 래퍼. PATH 맨 앞인 ~/.local/bin에 둬서 nix 프로필의 codex보다 먼저 찾게 함
 COPY --chown=${UID}:${GID} --chmod=755 bin/codex ${HOME}/.local/bin/codex
+# 위에서 복사한 파일은 앞의 chmod 뒤에 들어왔으므로 다시 권한을 맞춤
+RUN chmod -R go=u "$CLAUDE_CONFIG_DIR" "$CODEX_HOME" "$HOME/.local/bin/codex"
 
 # root로 시작해 entrypoint에서 마운트된 에이전트 설정 폴더(없으면 /workspace) 소유자 UID/GID로 권한을 내린다
 # git 체크아웃 환경에 따라 실행 권한이 빠질 수 있으므로 복사할 때 직접 지정
