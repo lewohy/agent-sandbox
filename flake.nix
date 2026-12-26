@@ -81,9 +81,12 @@
             codex
             cmake
             delta
+            # - diff, cmp
+            diffutils
             fd
             # 화면이 없는 컨테이너라 ffplay와 GUI 의존성이 빠진 headless 빌드를 씀
             ffmpeg-headless
+            file
             fish
             fzf
             gawk
@@ -92,6 +95,8 @@
             gh
             git
             git-lfs
+            gnumake
+            gnupatch
             gnupg
             gnused
             # - sed
