@@ -46,6 +46,14 @@ if ! is_mounted /workspace; then
     chown "$uid:$gid" /workspace
 fi
 
+# ssh처럼 UID로 유저 정보를 찾는 프로그램은 등록되지 않은 UID면 실패하므로 실행 유저를 추가함
+if ! cut -d: -f3 /etc/group | grep -qx "$gid"; then
+    echo "$USER:x:$gid:" >>/etc/group
+fi
+if ! cut -d: -f3 /etc/passwd | grep -qx "$uid"; then
+    echo "$USER:x:$uid:$gid::$HOME:/bin/sh" >>/etc/passwd
+fi
+
 # 호스트 Codex 폴더를 CODEX_HOST_HOME에 마운트했으면 인증과 세션 기록만 그쪽을 쓰고, 설정은 이미지의 CODEX_HOME 것을 그대로 씀
 # Codex는 링크를 따라가 실제 파일 옆에서 rename으로 저장하므로, 토큰을 갱신하면 호스트 파일이 바뀌고 링크는 유지됨
 # auth.json만 파일로 마운트하면 그 위로 rename을 할 수 없어서 갱신한 토큰을 저장하지 못하므로 폴더째 마운트하게 함
@@ -97,5 +105,5 @@ if [ -e /dev/nvidiactl ] || [ -e /dev/dxg ]; then
     export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" PATH
 fi
 
-# su-exec는 /etc/passwd에서 찾은 홈으로 HOME을 덮어쓰고 못 찾으면 /로 바꾸는데, 이미지의 passwd에는 이 UID가 없으므로 이미지의 HOME을 다시 넘김
+# su-exec는 /etc/passwd에서 찾은 홈으로 HOME을 덮어쓰고 못 찾으면 /로 바꿈. 실행 UID가 nixbld처럼 이미 있던 유저와 겹치면 홈이 다르므로 이미지의 HOME을 다시 넘김
 exec su-exec "$uid:$gid" env HOME="$HOME" "$@"

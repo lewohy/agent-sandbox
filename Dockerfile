@@ -28,6 +28,11 @@ ENV NTFY_URL=https://ntfy.lewohy.me \
 RUN mkdir -p /opt/agent-env /workspace "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" \
     && chown -R "${UID}:${GID}" /workspace "$HOME"
 
+# passwd와 group이 읽기 전용 store로 가는 링크라서, entrypoint가 실행 유저를 추가할 수 있게 실제 파일로 바꿈
+RUN for file in /etc/passwd /etc/group; do \
+        cp --remove-destination "$(readlink -f "$file")" "$file" && chmod 644 "$file" || exit 1; \
+    done
+
 # 컨테이너 안에서 nix shell/profile add를 플래그 없이 쓰도록 flakes를 기본으로 켬
 RUN echo 'experimental-features = nix-command flakes' >> /etc/nix/nix.conf
 

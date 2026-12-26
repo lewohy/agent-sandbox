@@ -93,6 +93,9 @@ jobs:
             # 이미지 기본 시간대인 Asia/Seoul로 동작해야 함
             test "$(date +%z)" = +0900
             python3 -c "import zoneinfo; zoneinfo.ZoneInfo(\"Asia/Seoul\")"
+            # UID가 passwd에 없으면 ssh가 실행되지 않음
+            test "$(whoami)" = agent
+            ssh -G localhost >/dev/null
             # 소유자가 쓸 수 있는 홈 안쪽 파일은 다른 UID도 쓸 수 있어야 함. git 객체처럼 원래 읽기 전용인 파일은 제외함
             test -z "$(find "$HOME" -xdev ! -type l -perm -u+w ! -writable -print -quit)"
             # nix와 git은 권한이 아니라 소유자를 확인하므로 따로 봄
