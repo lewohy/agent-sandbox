@@ -77,6 +77,9 @@ RUN nvim --headless "+Lazy! install" +qa || true
 
 # 플러그인 폴더는 실행 UID와 소유자가 다를 수 있어 git이 dubious ownership으로 거부하므로 예외로 등록함
 RUN git config --global --add safe.directory "$HOME/.local/share/nvim/lazy/*"
+# 호스트에서 마운트한 작업 폴더도 소유자가 다를 수 있음. WSL에서는 root 소유로 보임
+RUN git config --global --add safe.directory /workspace \
+    && git config --global --add safe.directory "/workspace/*"
 
 # entrypoint가 홈 안쪽의 소유자는 바꾸지 않으므로, 어떤 UID로 실행해도 쓸 수 있게 소유자 권한을 그룹과 기타에 똑같이 줌
 # 레이어에 같은 파일이 두 번 저장되지 않게 chown과 한 RUN에서 처리함

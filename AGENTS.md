@@ -59,7 +59,7 @@ Claude는 `claude-config/settings.json`, Codex는 `codex-config/hooks.json`의 `
   ```
 
 - 지금 컨테이너에 바로 반영해 보려면 바뀐 파일을 `$CLAUDE_CONFIG_DIR`로 복사합니다. 복사는 저장소에서 컨테이너 쪽으로만 합니다.
-- `/workspace`는 다른 소유자로 마운트되어 git이 dubious ownership 오류를 낼 수 있습니다. 이때는 `git -c safe.directory=/workspace ...`로 실행합니다.
+- `/workspace`는 다른 소유자로 마운트될 수 있어서 이미지에서 git `safe.directory`로 등록합니다. 등록 전의 예전 이미지에서 dubious ownership 오류가 나면 `git -c safe.directory=/workspace ...`로 실행합니다.
 
 ## 커밋
 
