@@ -16,6 +16,7 @@ ENV TZ=${TZ} \
     CODEX_HOME=/home/agent/.config/codex \
     CODEX_HOST_HOME=/home/agent/.config/codex-host \
     TYPST_FONT_PATHS=/opt/agent-profile/share/fonts \
+    TZDIR=/opt/agent-profile/share/zoneinfo \
     NIX_LD=/opt/agent-profile/share/nix-ld/lib/ld.so \
     NIX_LD_LIBRARY_PATH=/opt/agent-profile/share/nix-ld/lib \
     PATH=/home/agent/.local/bin:/home/agent/.nix-profile/bin:/opt/agent-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}
@@ -35,6 +36,9 @@ WORKDIR /opt/agent-env
 COPY flake.nix flake.lock ./
 
 RUN nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
+
+# 시간대 데이터가 없으면 TZ를 지정해도 UTC로 동작함. glibc는 TZDIR을 보지만 Python zoneinfo 등은 표준 경로만 보므로 링크도 둠
+RUN mkdir -p /usr/share && ln -s "$TZDIR" /usr/share/zoneinfo
 
 # git-lfs 필터를 agent 사용자 ~/.gitconfig에 등록함
 # nix git의 시스템 설정 파일은 읽기 전용 store 안에 있어서 --system은 쓸 수 없음

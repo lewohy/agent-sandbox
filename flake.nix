@@ -117,6 +117,8 @@
             ripgrep
             su-exec
             tinymist
+            # 기본 출력에는 시간대 데이터가 없어 out을 지정함
+            tzdata.out
             typst
             typstyle
             # touying 슬라이드를 html/pptx로 내보내는 touying-exporter (touying compile)
