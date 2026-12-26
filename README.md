@@ -21,6 +21,10 @@ docker run -it --rm --init \
 
 `gamut`(`https://mcp.g4mut.com/mcp`)이 Claude와 Codex에 미리 등록되어 있습니다. OAuth 로그인이 필요하므로 Claude는 `/mcp`에서 `gamut`을 골라 인증하고, Codex는 `codex mcp login gamut`을 실행합니다. 로그인 정보는 컨테이너 안에 저장되므로 컨테이너를 새로 띄우면 다시 로그인해야 합니다.
 
+## 스킬
+
+`manim-animation` 스킬이 Claude와 Codex에 들어 있어, 설명용 애니메이션을 mp4, webp, gif로 만들 수 있습니다. 이미지의 manim에는 LaTeX가 없고 수식은 Typst로 그립니다.
+
 ## 환경변수
 
 모두 선택입니다. 없으면 해당 기능만 빠집니다.

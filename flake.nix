@@ -41,6 +41,24 @@
             '';
           };
 
+          # 기본 manim은 LaTeX와 전체 기능판 ffmpeg가 딸려 와 1.7GB가 늘어나므로, 수식은 Typst로 그리게 하고 ffmpeg는 이미지에 있는 headless로 바꿔 약 540MB로 줄임
+          # 직접 빌드하게 되므로 오래 걸리고 화면이 필요한 테스트는 건너뜀
+          manimPython = pkgs.python3.override {
+            packageOverrides = final: prev: {
+              pyglet = prev.pyglet.override { ffmpeg-full = pkgs.ffmpeg-headless; };
+              pydub = prev.pydub.override { ffmpeg = pkgs.ffmpeg-headless; };
+              moderngl-window = prev.moderngl-window.overridePythonAttrs { doCheck = false; };
+              manim = (prev.manim.override {
+                ffmpeg = pkgs.ffmpeg-headless;
+                texliveInfraOnly = { withPackages = _: pkgs.emptyDirectory; };
+              }).overridePythonAttrs (old: {
+                doCheck = false;
+                dependencies = old.dependencies ++ [ final.typst ];
+              });
+            };
+          };
+          manim = manimPython.pkgs.toPythonApplication manimPython.pkgs.manim;
+
           # NixOS의 programs.nix-ld 모듈과 같은 구조를 프로필 안에 만듦
           # 일반 리눅스용 바이너리(uv가 받는 Python, manylinux 휠 등)가 share/nix-ld/lib의 라이브러리를 찾게 됨
           nixLdEnv = pkgs.buildEnv {
@@ -105,6 +123,7 @@
             less
             lsb-release
             man-db
+            manim
             meson
             neovim
             ninja

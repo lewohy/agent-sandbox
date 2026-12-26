@@ -90,6 +90,12 @@ jobs:
             ntfy --help >/dev/null
             # 폰트를 못 찾아도 ffmpeg가 성공으로 끝날 수 있으므로 fontconfig가 고른 폰트 이름까지 확인함
             ffmpeg -v verbose -f lavfi -i color=d=0.1 -vf "drawtext=font=Pretendard:text=가나다" -frames:v 1 -f null - 2>&1 | grep -i "pretendard.*\.\(otf\|ttf\)"
+            test -s "$CLAUDE_CONFIG_DIR/skills/manim-animation/SKILL.md"
+            test -s "$CODEX_HOME/skills/manim-animation/SKILL.md"
+            # LaTeX 없이 Typst 수식으로 영상을 만들 수 있어야 함
+            printf "from manim import *\nclass T(Scene):\n    def construct(self):\n        self.play(Write(MathTypst(\"x^2\")), run_time=0.2)\n" >/tmp/scene.py
+            manim -v ERROR -ql --media_dir /tmp/media /tmp/scene.py T
+            test -n "$(find /tmp/media -name T.mp4 -size +0)"
             # 이미지 기본 시간대인 Asia/Seoul로 동작해야 함
             test "$(date +%z)" = +0900
             python3 -c "import zoneinfo; zoneinfo.ZoneInfo(\"Asia/Seoul\")"

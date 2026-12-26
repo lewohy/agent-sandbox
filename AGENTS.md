@@ -13,6 +13,7 @@ Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지(`ghcr.i
 | `codex-config/` | 이미지의 `$CODEX_HOME`(`/home/agent/.config/codex`)로 통째로 복사됨 |
 | `common-config/instructions.md` | 두 에이전트 공통 전역 지침. `$CLAUDE_CONFIG_DIR/CLAUDE.md`와 `$CODEX_HOME/AGENTS.md`로 복사됨 |
 | `common-config/fonts.conf` | fontconfig 설정. 이미지의 `/etc/fonts/fonts.conf`로 복사됨 |
+| `common-config/skills/` | 두 에이전트 공통 스킬. Codex는 기본값으로 스킬 이름만 모델에 보여주므로 이름만으로 용도가 드러나게 지음. `$CLAUDE_CONFIG_DIR/skills`와 `$CODEX_HOME/skills`로 복사됨. `manim-animation` 스킬은 `flake.nix`에서 LaTeX를 뺀 manim을 전제로 하므로 구성을 바꾸면 함께 고침 |
 | `common-config/notify.sh` | 두 에이전트 공통 알림 스크립트. `$CLAUDE_CONFIG_DIR`와 `$CODEX_HOME`에 복사됨 |
 | `bin/codex` | `~/.local/bin/codex`로 복사되는 래퍼. 사용자 범위 훅을 승인 없이 실행하려고 `--dangerously-bypass-hook-trust`를 붙여 실제 codex를 부름 |
 | `.github/workflows/publish-image.yml` | `v*` 태그를 푸시하면 이미지를 빌드하고 smoke test 후 GHCR에 올림 |
