@@ -3,7 +3,7 @@
 Claude Code와 Codex를 돌리는 에이전트용 컨테이너 이미지입니다.
 
 ```sh
-docker run -it --rm \
+docker run -it --rm --init \
   -e CLAUDE_CODE_OAUTH_TOKEN \
   -e NTFY_TOKEN -e RUSTYPASTE_TOKEN \
   -v "$HOME/.config/codex:/home/agent/.config/codex-host" \
@@ -11,7 +11,7 @@ docker run -it --rm \
   ghcr.io/lewohy/agent-sandbox
 ```
 
-`-e 이름`처럼 값 없이 쓰면 호스트 환경변수를 그대로 넘깁니다.
+`--init`은 에이전트가 남긴 좀비 프로세스를 정리합니다. `-e 이름`처럼 값 없이 쓰면 호스트 환경변수를 그대로 넘깁니다.
 
 ## GPU
 
