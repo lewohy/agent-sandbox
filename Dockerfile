@@ -43,7 +43,8 @@ COPY flake.nix flake.lock ./
 RUN nix --extra-experimental-features 'nix-command flakes' profile add --profile /opt/agent-profile path:/opt/agent-env
 
 # 시간대 데이터가 없으면 TZ를 지정해도 UTC로 동작함. glibc는 TZDIR을 보지만 Python zoneinfo 등은 표준 경로만 보므로 링크도 둠
-RUN mkdir -p /usr/share && ln -s "$TZDIR" /usr/share/zoneinfo
+# 베이스 이미지의 /usr/share는 없는 폴더를 가리키는 링크라 쓸 수 없어서 /etc/zoneinfo에 둠
+RUN ln -s "$TZDIR" /etc/zoneinfo
 
 # git-lfs 필터를 agent 사용자 ~/.gitconfig에 등록함
 # nix git의 시스템 설정 파일은 읽기 전용 store 안에 있어서 --system은 쓸 수 없음
