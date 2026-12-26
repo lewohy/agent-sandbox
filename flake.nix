@@ -82,6 +82,8 @@
             cmake
             delta
             fd
+            # 화면이 없는 컨테이너라 ffplay와 GUI 의존성이 빠진 headless 빌드를 씀
+            ffmpeg-headless
             fish
             fzf
             gawk
