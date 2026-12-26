@@ -88,6 +88,8 @@ jobs:
             jq -e . "$CODEX_HOME/hooks.json"
             test "$(command -v codex)" = "$HOME/.local/bin/codex"
             ntfy --help >/dev/null
+            # 폰트를 못 찾아도 ffmpeg가 성공으로 끝날 수 있으므로 fontconfig가 고른 폰트 이름까지 확인함
+            ffmpeg -v verbose -f lavfi -i color=d=0.1 -vf "drawtext=font=Pretendard:text=가나다" -frames:v 1 -f null - 2>&1 | grep -i "pretendard.*\.\(otf\|ttf\)"
             # 소유자가 쓸 수 있는 홈 안쪽 파일은 다른 UID도 쓸 수 있어야 함. git 객체처럼 원래 읽기 전용인 파일은 제외함
             test -z "$(find "$HOME" -xdev ! -type l -perm -u+w ! -writable -print -quit)"
             # nix와 git은 권한이 아니라 소유자를 확인하므로 따로 봄

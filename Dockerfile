@@ -82,6 +82,8 @@ COPY --chown=${UID}:${GID} common-config/instructions.md ${CODEX_HOME}/AGENTS.md
 # 알림 스크립트도 두 에이전트 훅이 같이 쓰므로 양쪽 설정 폴더에 복사함
 COPY --chown=${UID}:${GID} common-config/notify.sh ${CLAUDE_CONFIG_DIR}/notify.sh
 COPY --chown=${UID}:${GID} common-config/notify.sh ${CODEX_HOME}/notify.sh
+# fontconfig를 쓰는 프로그램이 이미지의 폰트를 찾게 함. typst는 이 파일 대신 TYPST_FONT_PATHS를 씀
+COPY common-config/fonts.conf /etc/fonts/fonts.conf
 # codex를 훅 승인 없이 실행하는 래퍼. PATH 맨 앞인 ~/.local/bin에 둬서 nix 프로필의 codex보다 먼저 찾게 함
 COPY --chown=${UID}:${GID} --chmod=755 bin/codex ${HOME}/.local/bin/codex
 # 위에서 복사한 파일은 앞의 chmod 뒤에 들어왔으므로 다시 권한을 맞춤
